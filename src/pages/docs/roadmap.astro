@@ -1,0 +1,45 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import pipeline from '../../data/pipeline.json';
+
+const statusOrder = ['complete', 'progress', 'ready', 'planned'];
+const statusLabel: Record<string, string> = {
+  complete: '✓ Complete',
+  progress: '⟳ In Progress',
+  ready:    '● Ready',
+  planned:  '○ Planned',
+};
+---
+<DocsLayout title="Roadmap">
+  <h1>Roadmap</h1>
+  <p>Current pipeline status for <strong>{pipeline.project.name}</strong>.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Phase</th>
+        <th>Status</th>
+        <th>Tech</th>
+      </tr>
+    </thead>
+    <tbody>
+      {pipeline.phases.map(p => (
+        <tr>
+          <td><code>{String(p.id).padStart(2,'0')}</code></td>
+          <td><a href={`/docs/phase-${p.id}`}>{p.name}</a></td>
+          <td>{statusLabel[p.status] ?? p.status}</td>
+          <td>{p.tech.slice(0,2).join(', ')}{p.tech.length > 2 ? ', …' : ''}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <h2>Model</h2>
+  <ul>
+    <li><strong>Base model:</strong> {pipeline.project.base_model}</li>
+    <li><strong>Hardware:</strong> {pipeline.project.hardware}</li>
+    <li><strong>HF Dataset:</strong> <code>{pipeline.project.hf_dataset}</code></li>
+    <li><strong>HF Model:</strong> <code>{pipeline.project.hf_model}</code></li>
+  </ul>
+</DocsLayout>

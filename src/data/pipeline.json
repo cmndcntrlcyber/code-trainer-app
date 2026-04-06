@@ -1,0 +1,162 @@
+{
+  "project": {
+    "name": "Code-Trainer V6",
+    "description": "A 6-phase pipeline to build and deploy a multimodal code generation model capable of generating source code from VS Code screenshot images.",
+    "version": "6.0.0",
+    "author": "cmndcntrlcyber",
+    "hardware": "RTX 5060 Ti 16GB (Blackwell)",
+    "base_model": "Qwen2.5-Coder-14B-Instruct",
+    "hf_username": "cmndcntrlcyber",
+    "hf_dataset": "cmndcntrlcyber/code-trainer-v6-dataset",
+    "hf_model": "cmndcntrlcyber/qwen14b-code-trainer-v6",
+    "wandb_project": "code-trainer-v6",
+    "github_repo": "https://github.com/cmndcntrlcyber/code-trainer"
+  },
+  "phases": [
+    {
+      "id": 1,
+      "name": "Data Collection",
+      "slug": "data-collection",
+      "status": "complete",
+      "description": "Scrape high-quality GitHub repositories, filter code files, and capture Monaco Editor screenshots with 8 VS Code themes across 8 programming languages.",
+      "tech": ["Playwright", "GitPython", "SQLite", "asyncio"],
+      "outputs": ["32,727 screenshot captures", "catalog.db with repo metadata"],
+      "key_commands": [
+        "python -m src.phase1_data_collection.scripts.run_collection --config src/config/v6_config.yaml",
+        "python -m src.phase1_data_collection.scripts.validate_samples --config src/config/v6_config.yaml"
+      ],
+      "metrics": {
+        "repos_scraped": 4000,
+        "captures": 32727,
+        "languages": 8,
+        "themes": 8
+      }
+    },
+    {
+      "id": 2,
+      "name": "Preprocessing",
+      "slug": "preprocessing",
+      "status": "complete",
+      "description": "Convert screenshot captures to HuggingFace datasets in Qwen chat format, apply quality filtering, compute statistics, and upload to HF Hub.",
+      "tech": ["HuggingFace Datasets", "Pillow", "WebP encoding"],
+      "outputs": ["32,658-sample HF dataset", "train/val/test splits"],
+      "key_commands": [
+        "python -m src.phase2_preprocessing.scripts.build_dataset --config src/config/v6_config.yaml",
+        "python -m src.phase2_preprocessing.scripts.upload_to_hub --config src/config/v6_config.yaml"
+      ],
+      "metrics": {
+        "total_samples": 32658,
+        "train_samples": 26126,
+        "val_samples": 3265,
+        "test_samples": 3267
+      }
+    },
+    {
+      "id": 3,
+      "name": "Vision Model",
+      "slug": "vision-model",
+      "status": "ready",
+      "description": "Train a Swin-B vision encoder + MLP projector + Qwen2.5-Coder-1.5B decoder with LoRA adapters locally on RTX 5060 Ti. Establishes multimodal baseline.",
+      "tech": ["PyTorch", "Transformers", "PEFT", "TRL", "W&B"],
+      "outputs": ["LoRA adapter weights", "BLEU/ROUGE baseline metrics"],
+      "key_commands": [
+        "python -m src.phase3_vision_model.scripts.train --config src/config/v6_config.yaml",
+        "python -m src.phase3_vision_model.scripts.evaluate --config src/config/v6_config.yaml"
+      ],
+      "metrics": {
+        "vision_encoder": "Swin-B (frozen)",
+        "decoder": "Qwen2.5-Coder-1.5B",
+        "lora_r": 16,
+        "batch_size": 2,
+        "epochs": 10
+      }
+    },
+    {
+      "id": 4,
+      "name": "Qwen Fine-tuning",
+      "slug": "qwen-finetuning",
+      "status": "ready",
+      "description": "Fine-tune Qwen2.5-Coder-14B with LoRA on HuggingFace Skills A100 GPU. Runs 3 parallel sweep configs (conservative / standard / aggressive) then full training on top-2.",
+      "tech": ["HF Skills API", "PEFT LoRA", "bitsandbytes", "A100 80GB"],
+      "outputs": ["Fine-tuned LoRA weights on HF Hub"],
+      "key_commands": [
+        "python -m src.phase4_qwen_finetuning.scripts.launch_validation_sweep --config src/config/v6_config.yaml",
+        "python -m src.phase4_qwen_finetuning.scripts.monitor_jobs --config src/config/v6_config.yaml"
+      ],
+      "metrics": {
+        "model": "Qwen2.5-Coder-14B-Instruct",
+        "hardware": "A100 80GB (cloud)",
+        "sweep_configs": 3,
+        "lora_r_range": "16–64"
+      }
+    },
+    {
+      "id": 5,
+      "name": "GGUF Deployment",
+      "slug": "gguf-deployment",
+      "status": "ready",
+      "description": "Merge LoRA weights into base model, quantize to GGUF Q4_K_M via llama.cpp, and upload to HF Hub for local serving via llama.cpp or Ollama.",
+      "tech": ["llama.cpp", "GGUF Q4_K_M", "HF Hub"],
+      "outputs": ["GGUF model on HF Hub", "llama.cpp server config"],
+      "key_commands": [
+        "python -m src.phase5_deployment.scripts.convert_to_gguf --config src/config/v6_config.yaml",
+        "python -m src.phase5_deployment.scripts.benchmark --config src/config/v6_config.yaml"
+      ],
+      "metrics": {
+        "quantization": "Q4_K_M",
+        "context_length": 4096,
+        "serve_port": 8080
+      }
+    },
+    {
+      "id": 6,
+      "name": "Inference Agent",
+      "slug": "inference-agent",
+      "status": "planned",
+      "description": "vLLM + Qwen-Agent + MCP tool integration for production inference. Planned architecture includes screenshot ingestion endpoint, code generation API, and IDE plugin.",
+      "tech": ["vLLM", "Qwen-Agent", "MCP", "FastAPI"],
+      "outputs": ["Inference API endpoint", "IDE plugin"],
+      "key_commands": [],
+      "metrics": {}
+    }
+  ],
+  "dataset": {
+    "name": "code-trainer-v6-dataset",
+    "total_samples": 32658,
+    "languages": {
+      "Python": 5800,
+      "JavaScript": 4900,
+      "TypeScript": 4700,
+      "Java": 4200,
+      "Go": 3800,
+      "Rust": 3500,
+      "C++": 3100,
+      "C#": 2658
+    },
+    "themes": [
+      "Default Dark+",
+      "One Dark Pro",
+      "Dracula",
+      "Nord",
+      "Monokai",
+      "Solarized Dark",
+      "GitHub Dark",
+      "Tokyo Night"
+    ],
+    "splits": {
+      "train": 26126,
+      "validation": 3265,
+      "test": 3267
+    }
+  },
+  "stack": [
+    { "name": "Python", "version": "3.12+", "role": "Core language" },
+    { "name": "PyTorch", "version": "2.1+", "role": "ML framework" },
+    { "name": "Transformers", "version": "4.40+", "role": "Model loading & training" },
+    { "name": "PEFT", "version": "0.10+", "role": "LoRA adapters" },
+    { "name": "TRL", "version": "0.8+", "role": "SFT training" },
+    { "name": "Playwright", "version": "1.42+", "role": "Screenshot capture" },
+    { "name": "W&B", "version": "0.16+", "role": "Experiment tracking" },
+    { "name": "uv", "version": "latest", "role": "Dependency management" }
+  ]
+}

@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import StatsGrid from '../components/StatsGrid.astro';
+import PipelineProgress from '../components/PipelineProgress.astro';
+import pipeline from '../data/pipeline.json';
+
+const stats = [
+  { label: 'Training Samples',   value: pipeline.dataset.total_samples,  sub: 'HuggingFace dataset' },
+  { label: 'Screenshot Captures', value: 32727,                           sub: 'VS Code + Monaco' },
+  { label: 'Languages',           value: Object.keys(pipeline.dataset.languages).length, sub: 'programming languages' },
+  { label: 'Pipeline Phases',     value: pipeline.phases.length,          sub: `${pipeline.phases.filter(p=>p.status==='complete').length} complete` },
+];
+---
+<Base>
+  <!-- Hero -->
+  <section class="border-b border-surface-border py-20 px-4">
+    <div class="max-w-4xl mx-auto text-center">
+      <p class="text-xs font-mono uppercase tracking-widest text-accent mb-4">ML Training Pipeline</p>
+      <h1 class="text-4xl sm:text-5xl font-bold text-slate-100 leading-tight mb-4">
+        {pipeline.project.name}
+      </h1>
+      <p class="text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed mb-8">
+        {pipeline.project.description}
+      </p>
+      <div class="flex flex-wrap justify-center gap-3 text-sm">
+        <a href="/dashboard"
+           class="px-5 py-2.5 bg-accent hover:bg-accent-dim text-white rounded-lg font-medium transition-colors">
+          View Dashboard
+        </a>
+        <a href="/docs"
+           class="px-5 py-2.5 border border-surface-border hover:border-accent text-slate-300 hover:text-slate-100 rounded-lg font-medium transition-colors">
+          Read Docs
+        </a>
+        {pipeline.project.github_repo && (
+          <a href={pipeline.project.github_repo} target="_blank" rel="noopener"
+             class="px-5 py-2.5 border border-surface-border hover:border-accent text-slate-300 hover:text-slate-100 rounded-lg font-medium transition-colors">
+            GitHub ↗
+          </a>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <StatsGrid stats={stats} />
+  </section>
+
+  <!-- Pipeline progress -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+    <PipelineProgress />
+  </section>
+
+  <!-- Project details strip -->
+  <section class="border-t border-surface-border bg-surface-card py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid sm:grid-cols-3 gap-8 text-sm">
+      <div>
+        <p class="text-xs uppercase tracking-widest text-slate-500 mb-2">Base Model</p>
+        <p class="font-mono text-slate-200">{pipeline.project.base_model}</p>
+      </div>
+      <div>
+        <p class="text-xs uppercase tracking-widest text-slate-500 mb-2">Hardware</p>
+        <p class="font-mono text-slate-200">{pipeline.project.hardware}</p>
+      </div>
+      <div>
+        <p class="text-xs uppercase tracking-widest text-slate-500 mb-2">HF Dataset</p>
+        <p class="font-mono text-slate-200">{pipeline.project.hf_dataset}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tech stack -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <h2 class="text-xs uppercase tracking-widest text-slate-500 mb-4">Stack</h2>
+    <div class="flex flex-wrap gap-3">
+      {pipeline.stack.map(s => (
+        <div class="bg-surface-card border border-surface-border rounded-lg px-4 py-3 text-sm">
+          <span class="font-mono text-slate-200">{s.name}</span>
+          <span class="text-slate-600 mx-1">·</span>
+          <span class="text-slate-500">{s.role}</span>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>

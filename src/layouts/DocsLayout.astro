@@ -1,0 +1,49 @@
+---
+import Base from './Base.astro';
+export interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description } = Astro.props;
+
+const docPages = [
+  { href: '/docs', label: 'Overview' },
+  { href: '/docs/setup', label: 'Setup & Install' },
+  { href: '/docs/phase-1', label: 'Phase 1 — Data Collection' },
+  { href: '/docs/phase-2', label: 'Phase 2 — Preprocessing' },
+  { href: '/docs/phase-3', label: 'Phase 3 — Vision Model' },
+  { href: '/docs/phase-4', label: 'Phase 4 — Qwen Fine-tuning' },
+  { href: '/docs/phase-5', label: 'Phase 5 — GGUF Deployment' },
+  { href: '/docs/phase-6', label: 'Phase 6 — Inference Agent' },
+  { href: '/docs/architecture', label: 'Architecture' },
+  { href: '/docs/roadmap', label: 'Roadmap' },
+];
+
+const current = Astro.url.pathname.replace(/\/$/, '');
+---
+<Base title={title} description={description}>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex gap-8">
+    <aside class="w-56 shrink-0 hidden md:block">
+      <p class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-3">Documentation</p>
+      <nav class="flex flex-col gap-0.5">
+        {docPages.map(({ href, label }) => (
+          <a href={href}
+             class={`text-sm px-3 py-1.5 rounded transition-colors ${
+               current === href
+                 ? 'bg-accent/10 text-accent font-medium'
+                 : 'text-slate-400 hover:text-slate-100 hover:bg-surface-border'
+             }`}>
+            {label}
+          </a>
+        ))}
+      </nav>
+    </aside>
+    <article class="flex-1 min-w-0 prose prose-invert prose-slate max-w-none
+      prose-headings:font-semibold prose-headings:text-slate-100
+      prose-a:text-accent prose-a:no-underline hover:prose-a:underline
+      prose-code:text-accent prose-code:bg-surface-card prose-code:px-1 prose-code:rounded prose-code:font-mono prose-code:text-sm
+      prose-pre:bg-surface-card prose-pre:border prose-pre:border-surface-border">
+      <slot />
+    </article>
+  </div>
+</Base>

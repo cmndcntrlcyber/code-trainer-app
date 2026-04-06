@@ -1,0 +1,43 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import pipeline from '../../data/pipeline.json';
+---
+<DocsLayout title="Setup & Install">
+  <h1>Setup & Install</h1>
+
+  <h2>Prerequisites</h2>
+  <ul>
+    <li>Python 3.12+</li>
+    <li><a href="https://github.com/astral-sh/uv" target="_blank">uv</a> package manager</li>
+    <li>NVIDIA GPU with 16GB+ VRAM (tested on {pipeline.project.hardware})</li>
+    <li>GitHub personal access token (for data collection)</li>
+    <li>HuggingFace account (for dataset + model upload)</li>
+  </ul>
+
+  <h2>Installation</h2>
+  <pre><code># 1. Clone the repo
+git clone {pipeline.project.github_repo}
+cd code-trainer
+
+# 2. Install Python dependencies
+uv sync
+
+# 3. Install Playwright (for screenshot capture)
+playwright install chromium
+
+# 4. Configure environment
+cp .env.example .env
+# Edit .env — set GITHUB_TOKEN and HF_USERNAME</code></pre>
+
+  <h2>Environment Variables</h2>
+  <table>
+    <thead><tr><th>Variable</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>GITHUB_TOKEN</code></td><td>GitHub personal access token (read:repo scope)</td></tr>
+      <tr><td><code>HF_USERNAME</code></td><td>HuggingFace username for dataset/model upload</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Verify Setup</h2>
+  <pre><code>uv run pytest tests/</code></pre>
+</DocsLayout>

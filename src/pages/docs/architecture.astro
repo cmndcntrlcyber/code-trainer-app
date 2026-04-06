@@ -1,0 +1,74 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import pipeline from '../../data/pipeline.json';
+---
+<DocsLayout title="Architecture">
+  <h1>Architecture</h1>
+
+  <h2>Pipeline Overview</h2>
+  <pre><code>GitHub Repos
+    │
+    ▼
+Phase 1: Data Collection
+  ├─ github_scraper.py   → filter high-quality repos
+  ├─ vscode_automation.py → headless Monaco screenshot capture
+  └─ sqlite_catalog.py   → track in catalog.db
+    │
+    ▼
+Phase 2: Preprocessing
+  ├─ hf_dataset_converter.py → PNG + source.txt → HF Dataset
+  ├─ chat_formatter.py       → Qwen chat message format
+  └─ upload_to_hub.py        → push to HuggingFace Hub
+    │
+    ▼
+Phase 3: Vision Model (local RTX 5060 Ti)
+  ├─ Swin-B (frozen) vision encoder
+  ├─ MLP projector
+  └─ Qwen2.5-Coder-1.5B + LoRA decoder
+    │
+    ▼
+Phase 4: Qwen Fine-tuning (cloud A100)
+  ├─ {pipeline.project.base_model}
+  ├─ LoRA sweep: conservative / standard / aggressive
+  └─ Full training on top-2 configs
+    │
+    ▼
+Phase 5: GGUF Deployment
+  ├─ Merge LoRA weights
+  ├─ GGUF Q4_K_M quantization via llama.cpp
+  └─ Upload to HuggingFace Hub
+    │
+    ▼
+Phase 6: Inference (planned)
+  ├─ vLLM serving
+  ├─ Qwen-Agent integration
+  └─ MCP tool interface</code></pre>
+
+  <h2>Capture Format</h2>
+  <p>Each screenshot capture is stored as:</p>
+  <pre><code>data/sample-data/captures/
+  &lt;2-char-hex&gt;/
+    &lt;16-char-sha256&gt;/
+      0000.png        # First viewport screenshot
+      0001.png        # Scrolled continuation
+      source.txt      # Full source code
+      metadata.json   # language, line_count, theme, viewport</code></pre>
+
+  <h2>Dataset Format</h2>
+  <p>Each training sample follows the Qwen chat format:</p>
+  <pre><code>{`{
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {"type": "image", "image": "<base64-webp>"},
+        {"type": "text",  "text": "Generate the source code shown in this VS Code screenshot."}
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": "<source code>"
+    }
+  ]
+}`}</code></pre>
+</DocsLayout>

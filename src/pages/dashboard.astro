@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import PhaseCard from '../components/PhaseCard.astro';
+import StatsGrid from '../components/StatsGrid.astro';
+import PipelineProgress from '../components/PipelineProgress.astro';
+import pipeline from '../data/pipeline.json';
+
+const datasetStats = [
+  { label: 'Total Samples',    value: pipeline.dataset.total_samples },
+  { label: 'Train Split',      value: pipeline.dataset.splits.train },
+  { label: 'Validation Split', value: pipeline.dataset.splits.validation },
+  { label: 'Test Split',       value: pipeline.dataset.splits.test },
+];
+
+const langEntries = Object.entries(pipeline.dataset.languages).sort((a,b) => b[1] - a[1]);
+const maxLang = Math.max(...langEntries.map(([,v]) => v));
+---
+<Base title="Dashboard">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+
+    <!-- Header -->
+    <div>
+      <h1 class="text-2xl font-bold text-slate-100">Pipeline Dashboard</h1>
+      <p class="text-slate-500 text-sm mt-1">{pipeline.project.name} · {pipeline.project.hardware}</p>
+    </div>
+
+    <!-- Progress bar -->
+    <PipelineProgress />
+
+    <!-- Dataset stats -->
+    <section>
+      <h2 class="text-xs uppercase tracking-widest text-slate-500 mb-4">Dataset</h2>
+      <StatsGrid stats={datasetStats} />
+    </section>
+
+    <!-- Language distribution -->
+    <section>
+      <h2 class="text-xs uppercase tracking-widest text-slate-500 mb-4">Language Distribution</h2>
+      <div class="bg-surface-card border border-surface-border rounded-lg p-5 space-y-3">
+        {langEntries.map(([lang, count]) => (
+          <div class="flex items-center gap-3">
+            <span class="text-sm font-mono text-slate-300 w-24 shrink-0">{lang}</span>
+            <div class="flex-1 h-2 bg-surface rounded-full overflow-hidden">
+              <div class="h-full bg-accent/70 rounded-full"
+                   style={`width: ${Math.round((count / maxLang) * 100)}%`}></div>
+            </div>
+            <span class="text-xs font-mono text-slate-500 w-16 text-right">
+              {count.toLocaleString()}
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Phases grid -->
+    <section>
+      <h2 class="text-xs uppercase tracking-widest text-slate-500 mb-4">Phases</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {pipeline.phases.map(phase => <PhaseCard phase={phase} />)}
+      </div>
+    </section>
+
+    <!-- Config reference -->
+    <section>
+      <h2 class="text-xs uppercase tracking-widest text-slate-500 mb-4">Model Config</h2>
+      <div class="grid sm:grid-cols-3 gap-4 text-sm">
+        {[
+          { label: 'Base Model',     value: pipeline.project.base_model },
+          { label: 'Hardware',       value: pipeline.project.hardware },
+          { label: 'HF Dataset',     value: pipeline.project.hf_dataset },
+          { label: 'HF Model',       value: pipeline.project.hf_model },
+          { label: 'W&B Project',    value: pipeline.project.wandb_project },
+          { label: 'Version',        value: pipeline.project.version },
+        ].map(({ label, value }) => (
+          <div class="bg-surface-card border border-surface-border rounded-lg px-4 py-3">
+            <p class="text-xs text-slate-500 mb-1">{label}</p>
+            <p class="font-mono text-slate-200 truncate">{value}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+  </div>
+</Base>

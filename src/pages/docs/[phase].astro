@@ -1,0 +1,72 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import pipeline from '../../data/pipeline.json';
+
+export function getStaticPaths() {
+  return pipeline.phases.map(phase => ({
+    params: { phase: `phase-${phase.id}` },
+    props:  { phase },
+  }));
+}
+
+const { phase } = Astro.props;
+---
+<DocsLayout title={`Phase ${phase.id}: ${phase.name}`}>
+  <h1>Phase {phase.id}: {phase.name}</h1>
+
+  <p class="lead">{phase.description}</p>
+
+  <!-- Status badge -->
+  <p>
+    <strong>Status:</strong>
+    <code>{phase.status}</code>
+  </p>
+
+  <!-- Metrics table -->
+  {Object.keys(phase.metrics).length > 0 && (
+    <>
+      <h2>Key Metrics</h2>
+      <table>
+        <thead><tr><th>Metric</th><th>Value</th></tr></thead>
+        <tbody>
+          {Object.entries(phase.metrics).map(([k, v]) => (
+            <tr>
+              <td><code>{k.replace(/_/g, ' ')}</code></td>
+              <td><code>{v}</code></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  )}
+
+  <!-- Technologies -->
+  <h2>Technologies</h2>
+  <ul>
+    {phase.tech.map(t => <li><code>{t}</code></li>)}
+  </ul>
+
+  <!-- Outputs -->
+  <h2>Outputs</h2>
+  <ul>
+    {phase.outputs.map(o => <li>{o}</li>)}
+  </ul>
+
+  <!-- Commands -->
+  {phase.key_commands.length > 0 && (
+    <>
+      <h2>Commands</h2>
+      <pre><code>{phase.key_commands.join('\n\n')}</code></pre>
+    </>
+  )}
+
+  <!-- Nav -->
+  <div style="display:flex; gap:1rem; margin-top:2rem;">
+    {phase.id > 1 && (
+      <a href={`/docs/phase-${phase.id - 1}`}>← Phase {phase.id - 1}</a>
+    )}
+    {phase.id < pipeline.phases.length && (
+      <a href={`/docs/phase-${phase.id + 1}`} style="margin-left:auto;">Phase {phase.id + 1} →</a>
+    )}
+  </div>
+</DocsLayout>

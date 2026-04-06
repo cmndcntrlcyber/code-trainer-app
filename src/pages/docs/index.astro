@@ -1,0 +1,47 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import pipeline from '../../data/pipeline.json';
+---
+<DocsLayout title="Documentation">
+  <h1>{pipeline.project.name} — Documentation</h1>
+  <p class="lead">{pipeline.project.description}</p>
+
+  <h2>Quick Start</h2>
+  <pre><code>git clone {pipeline.project.github_repo}
+cd code-trainer
+uv sync
+playwright install chromium</code></pre>
+
+  <h2>Pipeline Overview</h2>
+  <p>The pipeline is divided into {pipeline.phases.length} phases, each building on the previous:</p>
+  <ol>
+    {pipeline.phases.map(p => (
+      <li>
+        <a href={`/docs/phase-${p.id}`}><strong>Phase {p.id}: {p.name}</strong></a>
+        {' — '}{p.description}
+      </li>
+    ))}
+  </ol>
+
+  <h2>Configuration</h2>
+  <p>
+    All pipeline behavior is controlled by <code>src/config/v6_config.yaml</code>.
+    Copy <code>.env.example</code> to <code>.env</code> and set:
+  </p>
+  <pre><code>GITHUB_TOKEN=ghp_...
+HF_USERNAME={pipeline.project.hf_username}</code></pre>
+
+  <h2>Stack</h2>
+  <table>
+    <thead><tr><th>Component</th><th>Version</th><th>Role</th></tr></thead>
+    <tbody>
+      {pipeline.stack.map(s => (
+        <tr>
+          <td><code>{s.name}</code></td>
+          <td>{s.version}</td>
+          <td>{s.role}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</DocsLayout>

@@ -1,0 +1,61 @@
+---
+export interface Props {
+  phase: {
+    id: number;
+    name: string;
+    slug: string;
+    status: string;
+    description: string;
+    tech: string[];
+    outputs: string[];
+    metrics: Record<string, string | number>;
+  };
+}
+const { phase } = Astro.props;
+
+const statusConfig: Record<string, { label: string; color: string; dot: string }> = {
+  complete:  { label: 'Complete',     color: 'text-status-complete', dot: 'bg-status-complete' },
+  progress:  { label: 'In Progress',  color: 'text-status-progress', dot: 'bg-status-progress animate-pulse' },
+  ready:     { label: 'Ready',        color: 'text-status-ready',    dot: 'bg-status-ready' },
+  planned:   { label: 'Planned',      color: 'text-status-planned',  dot: 'bg-status-planned' },
+};
+const s = statusConfig[phase.status] ?? statusConfig.planned;
+---
+<div class="bg-surface-card border border-surface-border rounded-lg p-5 flex flex-col gap-4 hover:border-accent/40 transition-colors">
+  <div class="flex items-start justify-between gap-2">
+    <div class="flex items-center gap-3">
+      <span class="text-xs font-mono text-slate-500 bg-surface-border px-2 py-0.5 rounded">
+        {String(phase.id).padStart(2, '0')}
+      </span>
+      <h3 class="font-semibold text-slate-100">{phase.name}</h3>
+    </div>
+    <span class={`flex items-center gap-1.5 text-xs font-medium shrink-0 ${s.color}`}>
+      <span class={`w-1.5 h-1.5 rounded-full ${s.dot}`}></span>
+      {s.label}
+    </span>
+  </div>
+
+  <p class="text-sm text-slate-400 leading-relaxed">{phase.description}</p>
+
+  {Object.keys(phase.metrics).length > 0 && (
+    <div class="grid grid-cols-2 gap-2">
+      {Object.entries(phase.metrics).map(([k, v]) => (
+        <div class="bg-surface rounded px-3 py-2">
+          <p class="text-xs text-slate-500 capitalize">{k.replace(/_/g, ' ')}</p>
+          <p class="text-sm font-mono text-slate-200 mt-0.5">{v}</p>
+        </div>
+      ))}
+    </div>
+  )}
+
+  <div class="flex flex-wrap gap-1.5">
+    {phase.tech.map(t => (
+      <span class="text-xs px-2 py-0.5 rounded bg-accent/10 text-accent/80 font-mono">{t}</span>
+    ))}
+  </div>
+
+  <a href={`/docs/phase-${phase.id}`}
+     class="text-xs text-slate-500 hover:text-accent transition-colors mt-auto">
+    View docs →
+  </a>
+</div>
